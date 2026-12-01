@@ -1,0 +1,894 @@
+<!doctype html>
+<html lang="en">
+    <head>
+      <meta charset="UTF-8">
+      <meta name="viewport" content="width=1180">
+      <link rel="shortcut icon" href="static/logo_football.ico">
+      <link rel="preconnect" href="https://fonts.googleapis.com">
+      <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+      <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
+      <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-BmbxuPwQa2lc/FVzBcNJ7UAyJxM6wuqIj61tLrc4wSX0szH/Ev+nYRRuWlolflfl" crossorigin="anonymous"/>
+      <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css" integrity="sha512-iBBXm8fW90+nuLcSKlbmrPcLa0OT92xO1BIsZ+ywDWZCvqsWgccV3gFoRBv0z+8dLJgyAHIhR35VZc2oM/gI1w==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+      <link href="static/style.css" type="text/css" rel="stylesheet"/>
+      <link href="static/fontawesome/css/fontawesome.min.css?version=5.14.0" rel="stylesheet">
+<link href="static/fontawesome/css/solid.min.css?version=5.14.0" rel="stylesheet">
+      <title>BML League Headquarters</title>
+      <script src="https://d3js.org/d3.v5.js"></script>
+     
+    </head>
+    <body>
+        <nav class="navbar navbar-expand-lg navbar-custom nav-link nav-link-fade-up">
+          <div class="container-fluid">
+            <a class="navbar-brand" href="index.html">
+                <!-- Add logo -->
+                <img class="navbar-bml-logo" src="static/logo_full.png" alt="BML logo">
+                <img src="static/logo_text.png" alt="logo" width="109" height="45">
+                <!-- The Chill FFL -->
+            </a>
+            <button class="navbar-toggler ml-auto custom-toggler collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+              <span class="navbar-toggler-icon top-bar"></span>
+              <span class="navbar-toggler-icon middle-bar"></span>
+              <span class="navbar-toggler-icon bottom-bar"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+              <ul class="navbar-nav">
+                <li class="nav-item">
+                  <a class="nav-link" aria-current="page" href="index.html"><i class="fa fa-home" aria-hidden="true"></i> Home</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="power-rankings/index.html"><i class="fa fa-bolt" aria-hidden="true"></i> Power Ranking</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="simulations/index.html"><i class="fa fa-calculator" aria-hidden="true"></i> Simulations</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="scenarios/index.html"><i class="fa fa-random" aria-hidden="true"></i> Scenarios</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="efficiency/"><i class="fa fa-bullseye" aria-hidden="true"></i> Team Efficiency</a>
+                </li>
+                <li class="nav-item dropdown btn-group dropend">
+                  <a class="nav-link dropdown-toggle" href="#" id="navbarDarkDropdownMenuLink" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                  <i class="fa fa-history" aria-hidden="true"></i>
+                     History
+                  </a>
+                  <ul class="dropdown-menu dropdown-menu-light" aria-labelledby="navbarLightDropdownMenuLink">
+                    <li>
+                      <a class="dropdown-item" href="champions/index.html"><i class="fa fa-trophy" aria-hidden="true"></i> Champions</a>
+                    </li>
+                    <li>
+                      <a class="dropdown-item" href="bootymen/index.html"><i class="fa fa-poop" aria-hidden="true"></i> Hall of Bootymen</a>
+                    </li>
+                    <li>
+                      <a class="dropdown-item" href="records/index.html"><i class="fa fa-book-open" aria-hidden="true"></i> Records</a>
+                    </li>
+                    <li>
+                      <a class="dropdown-item" href="transaction-vault/index.html"><i class="fa fa-exchange-alt" aria-hidden="true"></i> Transaction Vault</a>
+                    </li>
+                  </ul>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </nav>
+        
+<main class="home-page">
+<br>
+<h1>Week 13 Breakdown</h1>
+
+
+
+
+
+
+
+
+
+
+
+
+<section class="home-matchup-grid">
+    
+    <div class="home-table-block">
+        <h2>Last Week's Scores</h2>
+        <div class="tscroll">
+            <table class="table table-hover center content-table home-summary-table">
+                <thead>
+                    <tr>
+                        <th>Home</th>
+                        <th colspan="2">Score</th>
+                        <th>Away</th>
+                        <th title="All-time home team wins-losses (ties shown when applicable)">H2H Record</th>
+                    </tr>
+                </thead>
+                <tbody>
+                
+                    <tr>
+                        <td class="home-team-cell">
+                            Grudens Grinders
+                            
+                        </td>
+                        <td class="winning-score">163.80</td>
+                        <td class="">
+                            109.04
+                        </td>
+                        <td class="home-team-cell home-away-team-cell">
+                            droupymagic
+                            
+                        </td>
+                        
+                        <td>5-3</td>
+                    </tr>
+                
+                    <tr>
+                        <td class="home-team-cell">
+                            Pittsburgh
+                            
+                                <i class="fa fa-poop low-score-icon" aria-hidden="true"></i>
+                            
+                        </td>
+                        <td class="">95.02</td>
+                        <td class="winning-score">
+                            120.14
+                        </td>
+                        <td class="home-team-cell home-away-team-cell">
+                            Bussy Robinson
+                            
+                        </td>
+                        
+                        <td class="tied-h2h-record" title="Head-to-head series tied">9-9</td>
+                    </tr>
+                
+                    <tr>
+                        <td class="home-team-cell">
+                            Ceedario
+                            
+                        </td>
+                        <td class="winning-score">126.64</td>
+                        <td class="">
+                            97.56
+                        </td>
+                        <td class="home-team-cell home-away-team-cell">
+                            Xynh
+                            
+                        </td>
+                        
+                        <td>11-2</td>
+                    </tr>
+                
+                    <tr>
+                        <td class="home-team-cell">
+                            Gustavo
+                            
+                        </td>
+                        <td class="winning-score">110.82</td>
+                        <td class="">
+                            100.04
+                        </td>
+                        <td class="home-team-cell home-away-team-cell">
+                            The Warriors
+                            
+                        </td>
+                        
+                        <td>12-6</td>
+                    </tr>
+                
+                    <tr>
+                        <td class="home-team-cell">
+                            Full Chuba
+                            
+                        </td>
+                        <td class="">120.22</td>
+                        <td class="winning-score">
+                            161.84
+                        </td>
+                        <td class="home-team-cell home-away-team-cell">
+                            Kitty
+                            
+                        </td>
+                        
+                        <td class="tied-h2h-record" title="Head-to-head series tied">5-5</td>
+                    </tr>
+                
+                </tbody>
+            </table>
+        </div>
+    </div>
+    
+
+    
+    <div class="home-table-block">
+        <h2>This Week's Matchups</h2>
+        <div class="tscroll">
+            <table class="table table-hover center content-table home-summary-table">
+                <caption><i>Odds updated: Tuesday, Dec 01 2026 at 01:54 PM</i></caption>
+                <thead>
+                    <tr>
+                        <th>Home</th>
+                        <th colspan="2">Odds</th>
+                        <th>Away</th>
+                        <th title="All-time home team wins-losses (ties shown when applicable)">H2H Record</th>
+                    </tr>
+                </thead>
+                <tbody>
+                
+                    <tr>
+                        <td class="home-team-cell">Pittsburgh</td>
+                        <td>-155</td>
+                        <td>+155</td>
+                        <td class="home-team-cell home-away-team-cell">Xynh</td>
+                        
+                        <td>7-5</td>
+                    </tr>
+                
+                    <tr>
+                        <td class="home-team-cell">Grudens Grinders</td>
+                        <td>+300</td>
+                        <td>-300</td>
+                        <td class="home-team-cell home-away-team-cell">Gustavo</td>
+                        
+                        <td>9-8</td>
+                    </tr>
+                
+                    <tr>
+                        <td class="home-team-cell">Kitty</td>
+                        <td>-280</td>
+                        <td>+280</td>
+                        <td class="home-team-cell home-away-team-cell">droupymagic</td>
+                        
+                        <td>6-8-1</td>
+                    </tr>
+                
+                    <tr>
+                        <td class="home-team-cell">Bussy Robinson</td>
+                        <td>+140</td>
+                        <td>-140</td>
+                        <td class="home-team-cell home-away-team-cell">The Warriors</td>
+                        
+                        <td>4-9</td>
+                    </tr>
+                
+                    <tr>
+                        <td class="home-team-cell">Full Chuba</td>
+                        <td>-185</td>
+                        <td>+185</td>
+                        <td class="home-team-cell home-away-team-cell">Ceedario</td>
+                        
+                        <td>9-5</td>
+                    </tr>
+                
+                </tbody>
+            </table>
+        </div>
+    </div>
+    
+</section>
+
+
+
+<section class="bootyman-callout">
+    <h2>Congrats to Last Week's Bootyman:</h2>
+    
+        <img class="bootyman-logo" src="logos/Luke.jpg" alt="Pittsburgh logo">
+    
+    <div class="bootyman-team">Pittsburgh</div>
+</section>
+
+
+
+
+
+
+<section class="scenario-section">
+    <h1>Clinching Scenarios</h1>
+    <div class="tscroll">
+        <table class="table table-hover center content-table scenario-table">
+            <thead>
+                <tr>
+                    <th scope="col">Team</th>
+                    <th scope="col">Results needed</th>
+                    <th scope="col">Probability</th>
+                </tr>
+            </thead>
+            <tbody>
+                
+                <tr>
+                    <th scope="row">
+                        droupymagic
+                        <span class="scenario-outcome">Clinches a bye</span>
+                    </th>
+                    <td>
+                        
+                        A win and a win by Pittsburgh
+                        
+                    </td>
+                    <td>16.0%</td>
+                </tr>
+                
+                <tr>
+                    <th scope="row">
+                        Bussy Robinson
+                        <span class="scenario-outcome">Clinches a bye</span>
+                    </th>
+                    <td>
+                        
+                        A win and a win by Gustavo
+                        
+                    </td>
+                    <td>31.0%</td>
+                </tr>
+                
+                <tr>
+                    <th scope="row">
+                        droupymagic
+                        <span class="scenario-outcome">Clinches a playoff spot</span>
+                    </th>
+                    <td>
+                        
+                            <div class="scenario-choice-label">
+                                
+                                Either result
+                                
+                            </div>
+                            <ul class="scenario-choices">
+                                
+                                <li>A win</li>
+                                
+                                <li>A win by Gustavo</li>
+                                
+                            </ul>
+                        
+                    </td>
+                    <td>81.5%</td>
+                </tr>
+                
+                <tr>
+                    <th scope="row">
+                        Bussy Robinson
+                        <span class="scenario-outcome">Clinches a playoff spot</span>
+                    </th>
+                    <td>
+                        
+                        A win and a win by either Gustavo or droupymagic
+                        
+                    </td>
+                    <td>33.7%</td>
+                </tr>
+                
+                <tr>
+                    <th scope="row">
+                        Xynh
+                        <span class="scenario-outcome">Clinches a playoff spot</span>
+                    </th>
+                    <td>
+                        
+                        A win and a win by either Gustavo or droupymagic
+                        
+                    </td>
+                    <td>31.8%</td>
+                </tr>
+                
+            </tbody>
+        </table>
+    </div>
+</section>
+
+
+
+
+<section class="scenario-section">
+    <h1>Elimination Scenarios</h1>
+    <div class="tscroll">
+        <table class="table table-hover center content-table scenario-table">
+            <thead>
+                <tr>
+                    <th scope="col">Team</th>
+                    <th scope="col">Results needed</th>
+                    <th scope="col">Probability</th>
+                </tr>
+            </thead>
+            <tbody>
+                
+                <tr>
+                    <th scope="row">
+                        Kitty
+                        <span class="scenario-outcome">Eliminated from bye contention</span>
+                    </th>
+                    <td>
+                        
+                        A loss
+                        
+                    </td>
+                    <td>26.2%</td>
+                </tr>
+                
+                <tr>
+                    <th scope="row">
+                        Grudens Grinders
+                        <span class="scenario-outcome">Eliminated from bye contention</span>
+                    </th>
+                    <td>
+                        
+                        A loss and a win by Bussy Robinson
+                        
+                    </td>
+                    <td>31.0%</td>
+                </tr>
+                
+                <tr>
+                    <th scope="row">
+                        Xynh
+                        <span class="scenario-outcome">Eliminated from bye contention</span>
+                    </th>
+                    <td>
+                        
+                        A loss and a win by droupymagic
+                        
+                    </td>
+                    <td>16.0%</td>
+                </tr>
+                
+                <tr>
+                    <th scope="row">
+                        Gustavo
+                        <span class="scenario-outcome">Eliminated from playoff contention</span>
+                    </th>
+                    <td>
+                        
+                            <div class="scenario-choice-label">
+                                
+                                Either result
+                                
+                            </div>
+                            <ul class="scenario-choices">
+                                
+                                <li>A loss</li>
+                                
+                                <li>A win by Kitty</li>
+                                
+                            </ul>
+                        
+                    </td>
+                    <td>80.3%</td>
+                </tr>
+                
+                <tr>
+                    <th scope="row">
+                        Full Chuba
+                        <span class="scenario-outcome">Eliminated from playoff contention</span>
+                    </th>
+                    <td>
+                        
+                            <div class="scenario-choice-label">
+                                
+                                Any of these results
+                                
+                            </div>
+                            <ul class="scenario-choices">
+                                
+                                <li>A loss</li>
+                                
+                                <li>A win by Grudens Grinders</li>
+                                
+                                <li>A win by Kitty</li>
+                                
+                            </ul>
+                        
+                    </td>
+                    <td>87.3%</td>
+                </tr>
+                
+                <tr>
+                    <th scope="row">
+                        The Warriors
+                        <span class="scenario-outcome">Eliminated from playoff contention</span>
+                    </th>
+                    <td>
+                        
+                            <div class="scenario-choice-label">
+                                
+                                Any of these results
+                                
+                            </div>
+                            <ul class="scenario-choices">
+                                
+                                <li>A loss</li>
+                                
+                                <li>A win by Grudens Grinders</li>
+                                
+                                <li>A win by Kitty</li>
+                                
+                            </ul>
+                        
+                    </td>
+                    <td>88.5%</td>
+                </tr>
+                
+                <tr>
+                    <th scope="row">
+                        Pittsburgh
+                        <span class="scenario-outcome">Eliminated from playoff contention</span>
+                    </th>
+                    <td>
+                        
+                            <div class="scenario-choice-label">
+                                
+                                Any of these results
+                                
+                            </div>
+                            <ul class="scenario-choices">
+                                
+                                <li>A loss</li>
+                                
+                                <li>A win by Grudens Grinders</li>
+                                
+                                <li>A win by Kitty</li>
+                                
+                            </ul>
+                        
+                    </td>
+                    <td>88.0%</td>
+                </tr>
+                
+            </tbody>
+        </table>
+    </div>
+</section>
+
+
+
+
+<section class="scenario-section">
+    <h1>Bootyman Bowl Scenarios</h1>
+    <div class="tscroll">
+        <table class="table table-hover center content-table scenario-table">
+            <thead>
+                <tr>
+                    <th scope="col">Team</th>
+                    <th scope="col">Results needed</th>
+                    <th scope="col">Probability</th>
+                </tr>
+            </thead>
+            <tbody>
+                
+                <tr>
+                    <th scope="row">
+                        Kitty
+                        <span class="scenario-outcome">Escapes Bootyman Bowl</span>
+                    </th>
+                    <td>
+                        
+                            <div class="scenario-choice-label">
+                                
+                                Either result
+                                
+                            </div>
+                            <ul class="scenario-choices">
+                                
+                                <li>A win</li>
+                                
+                                <li>Wins by any 2 of Bussy Robinson, Ceedario, Grudens Grinders, and Xynh</li>
+                                
+                            </ul>
+                        
+                    </td>
+                    <td>85.3%</td>
+                </tr>
+                
+                <tr>
+                    <th scope="row">
+                        Grudens Grinders
+                        <span class="scenario-outcome">Escapes Bootyman Bowl</span>
+                    </th>
+                    <td>
+                        
+                            <div class="scenario-choice-label">
+                                
+                                Either result
+                                
+                            </div>
+                            <ul class="scenario-choices">
+                                
+                                <li>A win</li>
+                                
+                                <li>Wins by any 2 of Bussy Robinson, Ceedario, and Xynh</li>
+                                
+                            </ul>
+                        
+                    </td>
+                    <td>49.8%</td>
+                </tr>
+                
+            </tbody>
+        </table>
+    </div>
+</section>
+
+
+
+<h1>Current Standings</h1>
+<div class="tscroll" style="overflow-x:auto;">
+    <table class="table table-hover center content-table standings" style="margin-left: auto; margin-right: auto; width:60%">
+        <caption>
+            GB-Games back of bye or playoff seed <br>
+            Bye GB uses the closer route: a division title or the final bye seed <br>
+            Seeds 1-2 are division winners; seed 3 gets the final bye; seeds 4-5 play in <br>
+            c-Clinched bye, playoff spot, or Bootyman Bowl <br>
+            x-Eliminated from bye or playoff spot <br>
+            e-Escaped Bootyman Bowl <br>
+            Plus indicates the team is ahead of the cutoff <br>
+            Divisions:
+            <span class="division-key-item"><span class="division-key-swatch division-key-east"></span>East</span>
+            <span class="division-key-item"><span class="division-key-swatch division-key-west"></span>West</span>
+        </caption>
+        <thead>
+            <tr>
+                
+                    <th>Rk</th>
+                
+                    <th>Team</th>
+                
+                    <th>Overall</th>
+                
+                    <th>Division</th>
+                
+                    <th>Win%</th>
+                
+                    <th>Points</th>
+                
+                    <th>Bye GB</th>
+                
+                    <th>Playoff GB</th>
+                
+                    <th>BMB GB</th>
+                
+            </tr>
+        </thead>
+        <tbody>
+        
+            <tr class='division-west'>
+                
+                    <td>1</td>
+                
+                    <td>Ceedario</td>
+                
+                    <td>10-2</td>
+                
+                    <td>6-1</td>
+                
+                    <td>0.833</td>
+                
+                    <td>1,487.20</td>
+                
+                    <td>c</td>
+                
+                    <td>c</td>
+                
+                    <td>e</td>
+                
+            </tr>
+        
+            <tr class='division-east'>
+                
+                    <td>2</td>
+                
+                    <td>Bussy Robinson</td>
+                
+                    <td>7-5</td>
+                
+                    <td>6-1</td>
+                
+                    <td>0.583</td>
+                
+                    <td>1,396.48</td>
+                
+                    <td>+1.0</td>
+                
+                    <td>+1.0</td>
+                
+                    <td>e</td>
+                
+            </tr>
+        
+            <tr class='division-west bye-cutoff'>
+                
+                    <td>3</td>
+                
+                    <td>droupymagic</td>
+                
+                    <td>8-4</td>
+                
+                    <td>6-1</td>
+                
+                    <td>0.667</td>
+                
+                    <td>1,454.42</td>
+                
+                    <td>+1.0</td>
+                
+                    <td>+2.0</td>
+                
+                    <td>e</td>
+                
+            </tr>
+        
+            <tr class='division-west'>
+                
+                    <td>4</td>
+                
+                    <td>Xynh</td>
+                
+                    <td>7-5</td>
+                
+                    <td>3-5</td>
+                
+                    <td>0.583</td>
+                
+                    <td>1,249.46</td>
+                
+                    <td>1.0</td>
+                
+                    <td>+1.0</td>
+                
+                    <td>e</td>
+                
+            </tr>
+        
+            <tr class='division-west playoff-cutoff'>
+                
+                    <td>5</td>
+                
+                    <td>Kitty</td>
+                
+                    <td>6-6</td>
+                
+                    <td>3-4</td>
+                
+                    <td>0.500</td>
+                
+                    <td>1,299.94</td>
+                
+                    <td>2.0</td>
+                
+                    <td>-</td>
+                
+                    <td>2.0</td>
+                
+            </tr>
+        
+            <tr class='division-east'>
+                
+                    <td>6</td>
+                
+                    <td>Grudens Grinders</td>
+                
+                    <td>6-6</td>
+                
+                    <td>4-3</td>
+                
+                    <td>0.500</td>
+                
+                    <td>1,292.74</td>
+                
+                    <td>1.0</td>
+                
+                    <td>-</td>
+                
+                    <td>2.0</td>
+                
+            </tr>
+        
+            <tr class='division-west'>
+                
+                    <td>7</td>
+                
+                    <td>Full Chuba</td>
+                
+                    <td>4-8</td>
+                
+                    <td>0-7</td>
+                
+                    <td>0.333</td>
+                
+                    <td>1,380.28</td>
+                
+                    <td>x</td>
+                
+                    <td>2.0</td>
+                
+                    <td>-</td>
+                
+            </tr>
+        
+            <tr class='division-east'>
+                
+                    <td>8</td>
+                
+                    <td>The Warriors</td>
+                
+                    <td>4-8</td>
+                
+                    <td>3-4</td>
+                
+                    <td>0.333</td>
+                
+                    <td>1,278.70</td>
+                
+                    <td>x</td>
+                
+                    <td>2.0</td>
+                
+                    <td>-</td>
+                
+            </tr>
+        
+            <tr class='division-east'>
+                
+                    <td>9</td>
+                
+                    <td>Pittsburgh</td>
+                
+                    <td>4-8</td>
+                
+                    <td>1-7</td>
+                
+                    <td>0.333</td>
+                
+                    <td>1,268.76</td>
+                
+                    <td>x</td>
+                
+                    <td>2.0</td>
+                
+                    <td>-</td>
+                
+            </tr>
+        
+            <tr class='division-east'>
+                
+                    <td>10</td>
+                
+                    <td>Gustavo</td>
+                
+                    <td>4-8</td>
+                
+                    <td>4-3</td>
+                
+                    <td>0.333</td>
+                
+                    <td>1,239.22</td>
+                
+                    <td>x</td>
+                
+                    <td>2.0</td>
+                
+                    <td>-</td>
+                
+            </tr>
+        
+        </tbody>
+    </table>
+</div>
+<div class="home-odds-grid">
+<section class="home-odds-chart" aria-labelledby="playoff-leverage-heading">
+    <h1 id="playoff-leverage-heading">Playoff Leverage</h1>
+    <p>Playoff odds entering Week 13, with the impact of a win or loss.</p>
+    <img src="playoff-leverage.png"
+         alt="Playoff leverage chart showing current playoff probability and conditional probability after a win or loss."
+         loading="lazy">
+</section>
+<section class="home-odds-chart" aria-labelledby="bootyman-leverage-heading">
+    <h1 id="bootyman-leverage-heading">Bootyman Bowl Odds</h1>
+    <p>Bootyman Bowl risk entering Week 13, with the impact of a win or loss.</p>
+    
+    <img src="bootyman-leverage.png"
+         alt="Bootyman Bowl odds, including conditional odds after a win or loss."
+         loading="lazy">
+    
+</section>
+</div>
+</main>
+
+    </body>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta2/dist/js/bootstrap.bundle.min.js" integrity="sha384-b5kHyXgcpbZJO/tY9Ul7kGkf1S0CWuKcCD38l8YkeH8z8QjE0GmW1gYU5S9FOnJ0" crossorigin="anonymous"></script>
+</html>
