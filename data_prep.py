@@ -1,4 +1,5 @@
 import json
+from datetime import datetime
 from itertools import combinations
 from pathlib import Path
 
@@ -652,7 +653,7 @@ for matchup in all_matchups:
         'h2h_record': home_h2h_record(matchup['team1'], matchup['team2'])
     })
 
-show_monday_miracles = day == 'Mon'
+show_monday_miracles = datetime.now().strftime('%a') == 'Mon'
 monday_miracles = []
 if show_monday_miracles and not betting_table.empty:
     monday_probabilities = {
