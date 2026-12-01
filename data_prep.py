@@ -1,7 +1,6 @@
 import json
 from itertools import combinations
 from pathlib import Path
-from datetime import datetime as dt
 
 import pandas as pd
 
@@ -444,9 +443,6 @@ power_display_week = 'Final' if params.current_week > params.regular_season_end 
 n_teams = len(teams.team_ids)
 
 # load db tables
-day = dt.now().strftime('%a')
-the_week = params.as_of_week if day == 'Tue' else params.current_week  # Wed is start of new week, and season_sim runs on Tue
-the_week = max(the_week, 1)
 completed_week = max(min(params.as_of_week, params.regular_season_end), 0)
 db_pr = Database(table='power_ranks', season=season, week=power_data_week)
 betting_table = (
@@ -463,7 +459,7 @@ season_sim_table = (
     .tail(n_teams)  # most recent db updates
 )
 season_sim_wins_table = Database(table='season_sim_wins', season=season, week=params.current_week).retrieve_data(how='week')
-season_sim_ranks_table = Database(table='season_sim_ranks', season=season, week=the_week).retrieve_data(how='week')
+season_sim_ranks_table = Database(table='season_sim_ranks', season=season, week=params.current_week).retrieve_data(how='week')
 h2h_data = Database(table='h2h', season=season, week=completed_week).retrieve_data(how='season')
 ss_data = Database(table='schedule_switcher', season=season, week=completed_week).retrieve_data(how='season')
 alltime_df = Database(table='alltime_standings').retrieve_data(how='all')
