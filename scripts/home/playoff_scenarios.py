@@ -1,4 +1,4 @@
-from itertools import product
+from itertools import combinations, product
 
 from scripts.utils.database import Database
 from scripts.utils import constants
@@ -193,6 +193,9 @@ class PlayoffScenarios:
         if not self.standings or not self.scenarios:
             return {}
 
+        if self.params.current_week == self.params.regular_season_end == 14:
+            return self._week_14_scenarios(seed, self.get_teams(self.standings, seed))
+
         clinched, eliminated = self.get_teams(
             standings=self.standings,
             seed=seed
@@ -280,6 +283,11 @@ class PlayoffScenarios:
         if not self.standings or not self.scenarios:
             return {}
 
+        if self.params.current_week == self.params.regular_season_end == 14:
+            return self._week_14_scenarios(
+                2, self.get_bootyman_status(self.standings), bootyman=True
+            )
+
         clinched, escaped = self.get_bootyman_status(
             standings=self.standings
         )
@@ -330,6 +338,91 @@ class PlayoffScenarios:
             for team, result in results.items()
             if result['clinched'] > 0 or result['escaped'] > 0
         }
+
+    def _week_14_scenarios(self, slots: int, already_decided: tuple[list[str], list[str]],
+                           bootyman: bool = False) -> dict:
+        events = ('clinch', 'escape' if bootyman else 'elim')
+        order = self._sort_bootyman_standings if bootyman else self._sort_standings
+        points = {row['team']: round(row['score'] * 100) for row in self.standings}
+        # Python's stable sort preserves this order on an exact PF tie.
+        priority = {team: index for index, team in enumerate(points)}
+        results = {}
+        for scenario in self.scenarios:
+            wins = {
+                row['team']: row['wins'] + scenario['matchup'][row['team']]
+                for row in self.standings
+            }
+            games = [
+                (home, away) if scenario['matchup'][home] else (away, home)
+                for home, away in self.matchups
+            ]
+            for team in wins:
+                if any(team in group for group in already_decided):
+                    continue
+                thresholds = {
+                    rival: points[rival] - points[team] + (priority[team] > priority[rival])
+                    for rival in wins if rival != team and wins[rival] == wins[team]
+                }
+                # Each threshold is the minimum weekly margin for the target
+                # to finish ahead of that rival on season PF.
+                rivals = tuple(thresholds)
+                feasible = {event: [] for event in events}
+                for size in range(len(rivals) + 1):
+                    for ahead in combinations(rivals, size):
+                        ahead = frozenset(ahead)
+                        lower = {team: 0, **{rival: 1 - thresholds[rival]
+                                            for rival in rivals if rival not in ahead}}
+                        upper = {team: 0, **{rival: -thresholds[rival] for rival in ahead}}
+                        if any(upper.get(winner, float('inf')) <= lower.get(loser, float('-inf'))
+                               for winner, loser in games):
+                            continue
+                        standings = [
+                            {'team': name, 'wins': wins[name],
+                             'score': 0 if name == team else -1 if name in ahead else 1}
+                            for name in wins
+                        ]
+                        qualified = any(row['team'] == team for row in order(standings)[:slots])
+                        event = events[0] if qualified else events[1]
+                        feasible[event].append(ahead)
+
+                result = results.setdefault(team, {})
+                for event, masks in feasible.items():
+                    if not masks:
+                        continue
+                    opposite = events[1] if event == events[0] else events[0]
+                    conditions = ()
+                    if feasible[opposite]:
+                        # Qualification is monotone in the target's PF rank.
+                        # Keep only the smallest sufficient sets of rivals.
+                        favor_high_pf = (event == 'clinch') != bootyman
+                        favorable = (masks if favor_high_pf else
+                                     [frozenset(rivals) - mask for mask in reversed(masks)])
+                        minimal = []
+                        for mask in favorable:
+                            if not any(existing <= mask for existing in minimal):
+                                minimal.append(mask)
+                        conditions = tuple(
+                            tuple((rival, thresholds[rival] if favor_high_pf else
+                                   1 - thresholds[rival], favor_high_pf)
+                                  for rival in rivals if rival in mask)
+                            for mask in minimal
+                        )
+                    else:
+                        result[f'p_{event}'] = result.get(f'p_{event}', 0) + scenario['p']
+                    result[f'p_{event}_possible'] = (
+                        result.get(f'p_{event}_possible', 0) + scenario['p']
+                    )
+                    result.setdefault(f'{event}_scenarios', []).append({
+                        **scenario, 'pf_conditions': conditions
+                    })
+
+        for result in results.values():
+            for event in events:
+                result.setdefault(f'p_{event}', 0)
+                result.setdefault(f'{event}_scenarios', [])
+            result['clinched'] = len(result['clinch_scenarios'])
+            result['escaped' if bootyman else 'eliminated'] = len(result[f'{events[1]}_scenarios'])
+        return results
 
     def team_magic_number(self, team: str, playoff_spots: int) -> int | None:
         team = team.title()[:4]

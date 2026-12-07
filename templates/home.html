@@ -313,6 +313,10 @@
             </tbody>
         </table>
     </div>
+    {% if rows|selectattr('pf_dependent')|list %}
+    <p>Probability ranges use matchup odds. The low end counts results that guarantee the outcome.
+        The high end also counts results where Week 14 points for (PF) could make it happen.</p>
+    {% endif %}
 </section>
 {% endif %}
 {% endmacro %}

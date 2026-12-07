@@ -216,22 +216,46 @@ def format_postseason_scenarios(scenarios: dict, matchups: list[tuple[str, str]]
     rows = []
     for team, result in sorted(scenarios.items()):
         outcomes = result[f'{event}_scenarios']
-        probability = format_prob(result[f'p_{event}'])
+        guaranteed = result[f'p_{event}']
+        possible = result.get(f'p_{event}_possible', guaranteed)
+        probability = format_prob(guaranteed)
+        pf_dependent = any(outcome.get('pf_conditions') for outcome in outcomes)
+        if pf_dependent:
+            probability = f'{guaranteed:.1%}–{possible:.1%}'
         if not outcomes or not matchups or probability == '0.0%':
             continue
 
+        outcomes_by_pf = {}
+        for outcome in outcomes:
+            for condition in outcome.get('pf_conditions') or ((),):
+                outcomes_by_pf.setdefault(condition, []).append(outcome)
+
         alternatives = set()
-        for condition in _scenario_conditions(outcomes, matchups):
-            results = []
-            for (home, away), result in zip(matchups, condition):
-                if result is None:
-                    continue
-                winner, loser = (home, away) if result else (away, home)
-                if team in (winner, loser):
-                    results.insert(0, 'a win' if team == winner else 'a loss')
-                else:
-                    results.append(f'a win by {display_team_name(winner)}')
-            alternatives.add(frozenset(results))
+        for pf_conditions, matching_outcomes in outcomes_by_pf.items():
+            for condition in _scenario_conditions(matching_outcomes, matchups):
+                results = []
+                for (home, away), result in zip(matchups, condition):
+                    if result is None:
+                        continue
+                    winner, loser = (home, away) if result else (away, home)
+                    if team in (winner, loser):
+                        results.append('a win' if team == winner else 'a loss')
+                    else:
+                        results.append(f'a win by {display_team_name(winner)}')
+                for rival, margin, target_scores_higher in pf_conditions:
+                    scorer, comparison = (team, rival) if target_scores_higher else (rival, team)
+                    scorer = display_team_name(scorer)
+                    comparison = display_team_name(comparison)
+                    if margin > 0:
+                        results.append(f'{scorer} outscores {comparison} by at least {margin / 100:,.2f} in Week 14')
+                    elif margin < 0:
+                        results.append(
+                            f'{scorer} scores no more than {-margin / 100:,.2f} below '
+                            f'{comparison} in Week 14'
+                        )
+                    else:
+                        results.append(f'{scorer} matches or outscores {comparison} in Week 14')
+                alternatives.add(frozenset(results))
 
         shared = frozenset.intersection(*alternatives)
         choices = _scenario_result_choices({group - shared for group in alternatives})
@@ -241,6 +265,7 @@ def format_postseason_scenarios(scenarios: dict, matchups: list[tuple[str, str]]
             'required': _join_scenario_results(shared),
             'choices': [choice for choice in choices if choice],
             'probability': probability,
+            'pf_dependent': pf_dependent,
         })
     return rows
 
