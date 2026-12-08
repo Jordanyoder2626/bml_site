@@ -1,4 +1,5 @@
 import json
+from collections import Counter
 from datetime import datetime
 from itertools import combinations
 from pathlib import Path
@@ -211,6 +212,30 @@ def _scenario_result_choices(alternatives: set[frozenset[str]]) -> list[str]:
     return choices
 
 
+def _week_14_result_paths(alternatives: set[frozenset[str]]) -> dict:
+    shared = frozenset.intersection(*alternatives)
+    remaining = {group - shared for group in alternatives}
+    required = _join_scenario_results(shared)
+    if frozenset() in remaining:
+        return {'required': required, 'options': []}
+
+    choices = _scenario_result_choices(remaining)
+    if len(choices) == 1:
+        return {'required': ' and '.join(filter(None, (required, choices[0]))), 'options': []}
+
+    # Factor the most frequently repeated condition, then group each branch in turn.
+    counts = Counter(condition for group in remaining for condition in group)
+    repeated = min(counts, key=lambda condition: (-counts[condition], condition))
+    if counts[repeated] == 1:
+        options = [{'required': choice, 'options': []} for choice in choices]
+    else:
+        with_condition = {group for group in remaining if repeated in group}
+        matching = _week_14_result_paths(with_condition)
+        other = _week_14_result_paths(remaining - with_condition)
+        options = [matching, *(other['options'] if not other['required'] else [other])]
+    return {'required': required, 'options': options}
+
+
 def format_postseason_scenarios(scenarios: dict, matchups: list[tuple[str, str]],
                                 event: str, outcome_label: str) -> list[dict]:
     max_margin = 11_000  # PF margins are stored in hundredths of a point.
@@ -271,21 +296,23 @@ def format_postseason_scenarios(scenarios: dict, matchups: list[tuple[str, str]]
                         results.append(f'{scorer} matches or outscores {comparison}')
                 alternatives.add(frozenset(results))
 
+        row = {
+            'team': display_team_name(team),
+            'outcome': outcome_label,
+            'probability': probability,
+            'pf_dependent': pf_dependent,
+        }
         if any('pf_conditions' in outcome for outcome in outcomes):
             alternatives = {
                 group for group in alternatives
                 if not any(other < group for other in alternatives)
             }
-        shared = frozenset.intersection(*alternatives)
-        choices = _scenario_result_choices({group - shared for group in alternatives})
-        rows.append({
-            'team': display_team_name(team),
-            'outcome': outcome_label,
-            'required': _join_scenario_results(shared),
-            'choices': [choice for choice in choices if choice],
-            'probability': probability,
-            'pf_dependent': pf_dependent,
-        })
+            row['paths'] = _week_14_result_paths(alternatives)
+        else:
+            shared = frozenset.intersection(*alternatives)
+            choices = _scenario_result_choices({group - shared for group in alternatives})
+            row.update(required=_join_scenario_results(shared), choices=[choice for choice in choices if choice])
+        rows.append(row)
     return rows
 
 
