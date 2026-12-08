@@ -265,12 +265,12 @@
 </section>
 {% endif %}
 
-{% macro scenario_table(title, rows) %}
+{% macro scenario_table(title, rows, week_14=false) %}
 {% if rows %}
 <section class="scenario-section">
     <h1>{{ title }}</h1>
     <div class="tscroll">
-        <table class="table table-hover center content-table scenario-table">
+        <table class="table table-hover center content-table scenario-table{% if week_14 %} week-14-scenario-table{% endif %}">
             <thead>
                 <tr>
                     <th scope="col">Team</th>
@@ -278,22 +278,32 @@
                     <th scope="col">Probability</th>
                 </tr>
             </thead>
+            {% set groups = rows|groupby('team', case_sensitive=true)|map(attribute='list') if week_14 else rows|batch(1) %}
+            {% for team_rows in groups %}
             <tbody>
-                {% for row in rows %}
-                <tr>
-                    <th scope="row">
+                {% for row in team_rows %}
+                <tr{% if not loop.first %} class="scenario-continuation"{% endif %}>
+                    {% if loop.first %}
+                    <th scope="{{ 'rowgroup' if week_14 else 'row' }}" rowspan="{{ team_rows|length }}">
                         {{ row.team }}
-                        <span class="scenario-outcome">{{ row.outcome }}</span>
+                        {% if not week_14 %}<span class="scenario-outcome">{{ row.outcome }}</span>{% endif %}
                     </th>
+                    {% endif %}
+                    {% if row.note %}
+                    <td colspan="2" class="scenario-note">{{ row.note }}</td>
+                    {% else %}
                     <td>
+                        {% if week_14 %}
+                        <strong class="scenario-outcome">{{ row.outcome }}{% if row.required or row.choices %} if{% endif %}</strong>
+                        {% endif %}
                         {% if row.choices|length > 1 %}
+                            {% if row.required %}
                             <div class="scenario-choice-label">
-                                {% if row.required %}
                                 <strong>{{ row.required[:1]|upper }}{{ row.required[1:] }}</strong> plus one of these results
-                                {% else %}
-                                {{ 'Either result' if row.choices|length == 2 else 'Any of these results' }}
-                                {% endif %}
                             </div>
+                            {% elif not week_14 %}
+                            <div class="scenario-choice-label">{{ 'Either result' if row.choices|length == 2 else 'Any of these results' }}</div>
+                            {% endif %}
                             <ul class="scenario-choices">
                                 {% for choice in row.choices %}
                                 <li>{{ choice[:1]|upper }}{{ choice[1:] }}</li>
@@ -303,27 +313,34 @@
                         {{ row.required[:1]|upper }}{{ row.required[1:] }}{% if row.choices %} and {{ row.choices[0] }}{% endif %}
                         {% elif row.choices %}
                         {{ row.choices[0][:1]|upper }}{{ row.choices[0][1:] }}
-                        {% else %}
+                        {% elif not week_14 %}
                         Any matchup results
                         {% endif %}
                     </td>
                     <td>{{ row.probability }}</td>
+                    {% endif %}
                 </tr>
                 {% endfor %}
             </tbody>
+            {% endfor %}
         </table>
     </div>
-    {% if rows|selectattr('pf_dependent')|list %}
-    <p>Probability ranges use matchup odds. The low end counts results that guarantee the outcome.
-        The high end also counts results where Week 14 points for (PF) could make it happen.</p>
+    {% if week_14 %}
+    <p>Week {{ current_week }} scoring margins are capped at 110 points, so larger leads are assumed to hold.
+        {% if rows|selectattr('pf_dependent')|list %}Probability ranges run from matchup results alone
+        to matchup results plus paths that depend on points scored.{% endif %}</p>
     {% endif %}
 </section>
 {% endif %}
 {% endmacro %}
 
+{% if week_14_scenarios %}
+{{ scenario_table('What Are You Playing For?', week_14_scenarios, week_14=true) }}
+{% else %}
 {{ scenario_table('Clinching Scenarios', data_cl) }}
 {{ scenario_table('Elimination Scenarios', data_el) }}
 {{ scenario_table('Bootyman Bowl Scenarios', data_bb) }}
+{% endif %}
 
 <h1>{% if is_playoff_week %}Final Standings{% else %}Current Standings{% endif %}</h1>
 <div class="tscroll" style="overflow-x:auto;">

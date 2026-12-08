@@ -284,8 +284,17 @@ html {
   width: 24%;
 }
 
-.content-table.scenario-table td:nth-child(2) {
+.week-14-scenario-table tbody th {
+  width: 20%;
+}
+
+.content-table.scenario-table td:nth-child(2),
+.content-table.week-14-scenario-table td {
   border-left: 0;
+}
+
+.scenario-table .scenario-continuation td {
+  border-top: 0;
 }
 
 .scenario-outcome {
@@ -294,6 +303,14 @@ html {
   font-size: .85em;
   font-weight: 400;
   color: #48535c;
+}
+
+.week-14-scenario-table .scenario-outcome {
+  margin-top: 0;
+  margin-bottom: .2rem;
+  font-size: inherit;
+  font-weight: 600;
+  color: inherit;
 }
 
 .scenario-table th:last-child,
@@ -305,6 +322,13 @@ html {
 
 .scenario-table tbody td:last-child {
   font-weight: 600;
+}
+
+.scenario-table tbody td.scenario-note {
+  text-align: left;
+  white-space: normal;
+  font-weight: 400;
+  color: #48535c;
 }
 
 .scenario-choice-label {

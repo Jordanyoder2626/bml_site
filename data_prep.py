@@ -213,22 +213,36 @@ def _scenario_result_choices(alternatives: set[frozenset[str]]) -> list[str]:
 
 def format_postseason_scenarios(scenarios: dict, matchups: list[tuple[str, str]],
                                 event: str, outcome_label: str) -> list[dict]:
+    max_margin = 11_000  # PF margins are stored in hundredths of a point.
     rows = []
     for team, result in sorted(scenarios.items()):
         outcomes = result[f'{event}_scenarios']
-        guaranteed = result[f'p_{event}']
-        possible = result.get(f'p_{event}_possible', guaranteed)
-        probability = format_prob(guaranteed)
-        pf_dependent = any(outcome.get('pf_conditions') for outcome in outcomes)
-        if pf_dependent:
-            probability = f'{guaranteed:.1%}–{possible:.1%}'
-        if not outcomes or not matchups or probability == '0.0%':
+        if not outcomes or not matchups:
             continue
 
         outcomes_by_pf = {}
+        guaranteed = possible = 0
         for outcome in outcomes:
-            for condition in outcome.get('pf_conditions') or ((),):
+            conditions = {
+                tuple(test for test in condition if test[1] >= -max_margin)
+                for condition in outcome.get('pf_conditions') or ((),)
+                if all(margin <= max_margin for _, margin, _ in condition)
+            }
+            if not conditions:
+                continue
+            possible += outcome['p']
+            if () in conditions:
+                guaranteed += outcome['p']
+                conditions = {()}
+            for condition in conditions:
                 outcomes_by_pf.setdefault(condition, []).append(outcome)
+
+        if not possible:
+            continue
+        pf_dependent = possible > guaranteed
+        probability = f'{guaranteed:.1%}–{possible:.1%}' if pf_dependent else format_prob(guaranteed)
+        if probability == '0.0%':
+            continue
 
         alternatives = set()
         for pf_conditions, matching_outcomes in outcomes_by_pf.items():
@@ -247,16 +261,21 @@ def format_postseason_scenarios(scenarios: dict, matchups: list[tuple[str, str]]
                     scorer = display_team_name(scorer)
                     comparison = display_team_name(comparison)
                     if margin > 0:
-                        results.append(f'{scorer} outscores {comparison} by at least {margin / 100:,.2f} in Week 14')
+                        results.append(f'{scorer} outscores {comparison} by {margin / 100:,.2f}+')
                     elif margin < 0:
                         results.append(
                             f'{scorer} scores no more than {-margin / 100:,.2f} below '
-                            f'{comparison} in Week 14'
+                            f'{comparison}'
                         )
                     else:
-                        results.append(f'{scorer} matches or outscores {comparison} in Week 14')
+                        results.append(f'{scorer} matches or outscores {comparison}')
                 alternatives.add(frozenset(results))
 
+        if any('pf_conditions' in outcome for outcome in outcomes):
+            alternatives = {
+                group for group in alternatives
+                if not any(other < group for other in alternatives)
+            }
         shared = frozenset.intersection(*alternatives)
         choices = _scenario_result_choices({group - shared for group in alternatives})
         rows.append({
@@ -268,6 +287,16 @@ def format_postseason_scenarios(scenarios: dict, matchups: list[tuple[str, str]]
             'pf_dependent': pf_dependent,
         })
     return rows
+
+
+def playoff_outcome_rows(scenarios: dict, matchups: list[tuple[str, str]],
+                         clinch_label: str, elimination_label: str) -> list[dict]:
+    clinching = format_postseason_scenarios(scenarios, matchups, 'clinch', clinch_label)
+    teams_with_clinching_paths = {row['team'] for row in clinching}
+    elimination = format_postseason_scenarios(scenarios, matchups, 'elim', elimination_label)
+    return clinching + [
+        row for row in elimination if row['team'] not in teams_with_clinching_paths
+    ]
 
 
 def _format_matchup_record(wins: int, losses: int, ties: int) -> str:
@@ -591,20 +620,39 @@ def format_prob(p):
 bye_scens = ps.get_new_clinches(seed=3)
 playoff_scens = ps.get_new_clinches(seed=5)
 bootyman_scens = ps.get_new_bootyman_scenarios()
+show_week_14_scenarios = params.current_week == params.regular_season_end == 14
+bootyman_escape_rows = format_postseason_scenarios(
+    bootyman_scens, ps.matchups, 'escape', 'Escapes Bootyman Bowl'
+)
 clinches = {
-    'clinches': (
-        format_postseason_scenarios(bye_scens, ps.matchups, 'clinch', 'Clinches a bye')
-        + format_postseason_scenarios(playoff_scens, ps.matchups, 'clinch', 'Clinches a playoff spot')
-    ),
-    'eliminations': (
-        format_postseason_scenarios(bye_scens, ps.matchups, 'elim', 'Eliminated from bye contention')
-        + format_postseason_scenarios(playoff_scens, ps.matchups, 'elim', 'Eliminated from playoff contention')
-    ),
-    'bootyman': (
-        format_postseason_scenarios(bootyman_scens, ps.matchups, 'clinch', 'Clinches Bootyman Bowl')
-        + format_postseason_scenarios(bootyman_scens, ps.matchups, 'escape', 'Escapes Bootyman Bowl')
-    ),
+    'week_14': (
+        playoff_outcome_rows(bye_scens, ps.matchups, 'Gets a bye', 'Misses out on a bye')
+        + playoff_outcome_rows(playoff_scens, ps.matchups, 'Makes the playoffs', 'Misses the playoffs')
+        + bootyman_escape_rows
+    ) if show_week_14_scenarios else [],
 }
+if show_week_14_scenarios:
+    teams_with_paths = {row['team'] for row in clinches['week_14']}
+    clinches['week_14'].extend(
+        {'team': name, 'note': 'No remaining bye, playoff, or Bootyman Bowl escape paths to show.'}
+        for name in dict.fromkeys(map(display_team_name, standings_df['team']))
+        if name not in teams_with_paths
+    )
+else:
+    clinches.update(
+        clinches=(
+            format_postseason_scenarios(bye_scens, ps.matchups, 'clinch', 'Clinches a bye')
+            + format_postseason_scenarios(playoff_scens, ps.matchups, 'clinch', 'Clinches a playoff spot')
+        ),
+        eliminations=(
+            format_postseason_scenarios(bye_scens, ps.matchups, 'elim', 'Eliminated from bye contention')
+            + format_postseason_scenarios(playoff_scens, ps.matchups, 'elim', 'Eliminated from playoff contention')
+        ),
+        bootyman=(
+            format_postseason_scenarios(bootyman_scens, ps.matchups, 'clinch', 'Clinches Bootyman Bowl')
+            + bootyman_escape_rows
+        ),
+    )
 
 standings_seed_rows = standings_df[['seed', 'team']].to_dict(orient='records')
 standings_df = display_team_values(standings_df, ['team'])
