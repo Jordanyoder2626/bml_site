@@ -235,32 +235,22 @@ def _week_14_result_groups(alternatives: set[frozenset[str]]) -> list[dict]:
     return groups
 
 
-def _likely_scoring_conditions(team: str, conditions: tuple,
-                               scores: pd.DataFrame,
-                               matchup_scores: pd.DataFrame) -> tuple | None:
-    # Only use a full simulation sample to rule out a scoring path.
-    if len(scores) < 1_000 or not conditions:
+def _sampled_scoring_conditions(team: str, conditions: tuple,
+                                matchup_scores: pd.DataFrame) -> tuple | None:
+    if matchup_scores.empty:
+        return None
+    if not conditions:
         return conditions
 
     tests = []
     for rival, margin, target_scores_higher in conditions:
-        difference = scores[team] - scores[rival]
+        difference = matchup_scores[team] - matchup_scores[rival]
         tests.append((difference if target_scores_higher else -difference) >= margin)
     passes = pd.concat(tests, axis=1, ignore_index=True)
     if not passes.all(axis=1).any():
         return None
 
-    if len(matchup_scores) < 100:
-        return conditions
-    passes = passes.loc[matchup_scores.index]
-
-    kept = list(range(len(conditions)))
-    for index in range(len(conditions)):
-        others = [test for test in kept if test != index]
-        relevant = passes[others].all(axis=1)
-        if relevant.sum() >= 100 and passes[index][relevant].mean() >= .99:
-            kept.remove(index)
-    return tuple(conditions[index] for index in kept)
+    return tuple(condition for index, condition in enumerate(conditions) if not passes[index].all())
 
 
 def format_postseason_scenarios(scenarios: dict, matchups: list[tuple[str, str]],
@@ -283,28 +273,32 @@ def format_postseason_scenarios(scenarios: dict, matchups: list[tuple[str, str]]
             format_prob(result[f'p_{event}']) if simulated_odds is None
             else f'{simulated_odds[team]:.1%}' if team in simulated_odds else '—'
         )
-        if simulated_odds is None and probability == '0.0%':
+        simulated_probability = simulated_odds.get(team) if simulated_odds is not None else None
+        if simulated_probability == 0 or (simulated_odds is None and probability == '0.0%'):
+            continue
+        if simulated_probability == 1:
+            rows.append({
+                'team': display_team_name(team),
+                'outcome': outcome_label,
+                'probability': probability,
+                'all_simulations': True,
+            })
             continue
 
         alternatives = set()
         for pf_conditions, matching_outcomes in outcomes_by_pf.items():
             for condition in _scenario_conditions(matching_outcomes, matchups):
                 scoring_tests = pf_conditions
-                if scoring_tests and score_samples is not None:
-                    scoring_teams = {team, *(rival for rival, _, _ in scoring_tests)}
-                    relevant_outcomes = tuple(
-                        winner if home in scoring_teams or away in scoring_teams else None
-                        for (home, away), winner in zip(matchups, condition)
-                    )
-                    if relevant_outcomes not in matching_scores:
+                if score_samples is not None and len(score_samples) >= 1_000:
+                    if condition not in matching_scores:
                         scores = score_samples
-                        for (home, away), winner in zip(matchups, relevant_outcomes):
+                        for (home, away), winner in zip(matchups, condition):
                             if winner is not None:
                                 leading, trailing = (home, away) if winner else (away, home)
                                 scores = scores[scores[leading] > scores[trailing]]
-                        matching_scores[relevant_outcomes] = scores
-                    scoring_tests = _likely_scoring_conditions(
-                        team, scoring_tests, score_samples, matching_scores[relevant_outcomes]
+                        matching_scores[condition] = scores
+                    scoring_tests = _sampled_scoring_conditions(
+                        team, scoring_tests, matching_scores[condition]
                     )
                     if scoring_tests is None:
                         continue

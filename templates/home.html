@@ -329,7 +329,11 @@
                     <td class="scenario-results">
                         {% if week_14 %}
                         <strong class="scenario-outcome">{{ row.outcome }}</strong>
+                        {% if row.all_simulations %}
+                        <div class="scenario-choice-label">In every simulation</div>
+                        {% else %}
                         {{ scenario_paths(row.paths) }}
+                        {% endif %}
                         {% elif row.choices|length > 1 %}
                             {% if row.required %}
                             <div class="scenario-choice-label">
