@@ -288,13 +288,36 @@ html {
   width: 20%;
 }
 
+.week-14-scenario-table tbody:nth-of-type(even) {
+  background-color: #edf0f1;
+}
+
+.week-14-scenario-table tbody tr:hover {
+  background-color: transparent;
+}
+
+.week-14-scenario-table tbody td.scenario-results {
+  color: inherit;
+  font-weight: 400;
+}
+
 .content-table.scenario-table td:nth-child(2),
 .content-table.week-14-scenario-table td {
   border-left: 0;
 }
 
-.scenario-table .scenario-continuation td {
-  border-top: 0;
+.content-table.week-14-scenario-table > tbody,
+.content-table.week-14-scenario-table > tbody > tr,
+.content-table.week-14-scenario-table > tbody > tr > * {
+  border-width: 0;
+}
+
+.content-table.week-14-scenario-table > tbody + tbody > tr:first-child > * {
+  border-top: 1px solid #8a949b;
+}
+
+.content-table.week-14-scenario-table > tbody > .scenario-continuation > td {
+  border-top: 1px solid #d5dadd;
 }
 
 .scenario-outcome {
@@ -329,6 +352,10 @@ html {
   white-space: normal;
   font-weight: 400;
   color: #48535c;
+}
+
+.scenario-path-group + .scenario-path-group {
+  margin-top: .5rem;
 }
 
 .scenario-choice-label {

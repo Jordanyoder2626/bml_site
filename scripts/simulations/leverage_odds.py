@@ -18,6 +18,19 @@ def odds_path(season, week, root=ROOT, metric='playoffs'):
     return Path(root) / 'www/plots' / f'{prefix}_leverage_{season}_week_{week}.csv'
 
 
+def score_samples_path(season, week, root=ROOT):
+    return Path(root) / 'www/plots' / f'score_samples_{season}_week_{week}.csv'
+
+
+def write_score_samples(results, team_names, season, week, root=ROOT):
+    rows = [
+        {team: round(result[team]['current_week_score'] * 100) for team in team_names}
+        for result in results
+        if all(result[team]['current_week_score'] is not None for team in team_names)
+    ]
+    return _write_csv(score_samples_path(season, week, root), rows, team_names)
+
+
 def build_odds(results, team_names, metric='playoffs'):
     if not results:
         raise ValueError('At least one simulation is required')
@@ -41,20 +54,24 @@ def build_odds(results, team_names, metric='playoffs'):
 def write_odds(results, team_names, season, week, root=ROOT, metric='playoffs'):
     rows = build_odds(results, team_names, metric=metric)
     destination = odds_path(season, week, root, metric=metric)
-    destination.parent.mkdir(parents=True, exist_ok=True)
     created = datetime.now(timezone.utc).isoformat()
     for row in rows:
         row.update(season=season, week=week, generated_utc=created)
         logo = find_team_logo(row['team'], root=root)
         if logo:
             row['logo'] = os.path.relpath(logo, destination.parent)
+    return _write_csv(destination, rows, list(rows[0]))
+
+
+def _write_csv(destination, rows, fieldnames):
+    destination.parent.mkdir(parents=True, exist_ok=True)
     # Readers see either the complete previous run or the complete new run.
     temporary = None
     try:
         with tempfile.NamedTemporaryFile(mode='w', newline='', encoding='utf-8',
                                          dir=destination.parent, delete=False) as output:
             temporary = Path(output.name)
-            writer = csv.DictWriter(output, fieldnames=list(rows[0]))
+            writer = csv.DictWriter(output, fieldnames=fieldnames)
             writer.writeheader()
             writer.writerows(rows)
         temporary.replace(destination)

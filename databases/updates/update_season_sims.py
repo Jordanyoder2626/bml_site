@@ -6,7 +6,7 @@ from scripts.utils.database import Database
 from scripts.utils import constants
 from scripts.utils import league_rules
 from scripts.simulations import simulations
-from scripts.simulations.leverage_odds import write_odds
+from scripts.simulations.leverage_odds import write_odds, write_score_samples
 
 import math
 import time
@@ -427,6 +427,7 @@ def _sim_one_iteration(
     for team in team_names:
         sim_results[team]['ranks'] += sim_data[team]['ranks']
         sim_results[team]['current_week_result'] = sim_data[team]['current_week_result']
+        sim_results[team]['current_week_score'] = sim_data[team]['current_week_score']
         sim_results[team]['bootyman'] = int(team in bootyman_teams)
         sim_results[team]['matchup_wins'] += sim_data[team]['matchup_wins']
         sim_results[team]['tophalf_wins'] += sim_data[team]['tophalf_wins']
@@ -677,6 +678,9 @@ def run_week(sim_week: int) -> None:
         output = write_odds(all_sim_results, team_names, constants.SEASON,
                             params.current_week, metric='bootyman')
         print(f'  Saved conditional Bootyman Bowl odds to {output}')
+        if params.current_week == params.regular_season_end == 14:
+            output = write_score_samples(all_sim_results, team_names, constants.SEASON, params.current_week)
+            print(f'  Saved Week 14 score samples to {output}')
 
     end = time.perf_counter()
     print(f"  Finished week {sim_week} in {end - start:.2f} seconds")

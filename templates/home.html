@@ -265,20 +265,38 @@
 </section>
 {% endif %}
 
-{% macro scenario_paths(path) %}
-    {% if path.required %}
-    <div>{{ path.required[:1]|upper }}{{ path.required[1:] }}</div>
-    {% endif %}
-    {% if path.options %}
-    <div class="scenario-choice-label">
-        <strong>{{ 'And at least one of these' if path.required else 'At least one of these' }}</strong>
+{% macro scenario_paths(groups) %}
+    {% for group in groups %}
+    {% set depends_on_own_result = group.label != 'Win or lose' %}
+    <div class="scenario-path-group">
+        {% if group.choices|length > 1 %}
+        <strong>{{ group.label }}{% if depends_on_own_result %} and{% if not group.required %} any one of these happens{% endif %}{% endif %}</strong>
+        {% if group.required %}
+        <div>{{ group.required[:1]|upper }}{{ group.required[1:] }}</div>
+        <div class="scenario-choice-label">And any one of these happens</div>
+        {% elif not depends_on_own_result %}
+        <div class="scenario-choice-label">Any one of these paths</div>
+        {% endif %}
+        <ul class="scenario-choices">
+            {% for choice in group.choices %}
+            <li>{{ choice[:1]|upper }}{{ choice[1:] }}</li>
+            {% endfor %}
+        </ul>
+        {% elif group.required or group.choices %}
+        {% set condition = group.required or group.choices[0] %}
+        {% if not depends_on_own_result %}
+        <strong>{{ group.label }}</strong>
+        {% endif %}
+        <div>
+            {% if depends_on_own_result %}<strong>{{ group.label }} and</strong> {{ condition }}
+            {% else %}{{ condition[:1]|upper }}{{ condition[1:] }}{% endif %}
+            {% if group.required and group.choices %} and {{ group.choices[0] }}{% endif %}
+        </div>
+        {% else %}
+        <strong>{{ group.label }}</strong> <span class="scenario-choice-label">(no other results needed)</span>
+        {% endif %}
     </div>
-    <ul class="scenario-choices">
-        {% for option in path.options %}
-        <li>{{ scenario_paths(option) }}</li>
-        {% endfor %}
-    </ul>
-    {% endif %}
+    {% endfor %}
 {% endmacro %}
 
 {% macro scenario_table(title, rows, week_14=false) %}
@@ -286,12 +304,12 @@
 <section class="scenario-section">
     <h1>{{ title }}</h1>
     <div class="tscroll">
-        <table class="table table-hover center content-table scenario-table{% if week_14 %} week-14-scenario-table{% endif %}">
+        <table class="table center content-table scenario-table {{ 'week-14-scenario-table' if week_14 else 'table-hover' }}">
             <thead>
                 <tr>
                     <th scope="col">Team</th>
                     <th scope="col">Results needed</th>
-                    <th scope="col">Probability</th>
+                    <th scope="col">{{ 'Simulated odds' if week_14 else 'Probability' }}</th>
                 </tr>
             </thead>
             {% set groups = rows|groupby('team', case_sensitive=true)|map(attribute='list') if week_14 else rows|batch(1) %}
@@ -308,14 +326,10 @@
                     {% if row.note %}
                     <td colspan="2" class="scenario-note">{{ row.note }}</td>
                     {% else %}
-                    <td>
+                    <td class="scenario-results">
                         {% if week_14 %}
                         <strong class="scenario-outcome">{{ row.outcome }}</strong>
-                        {% if row.paths.required or row.paths.options %}
                         {{ scenario_paths(row.paths) }}
-                        {% else %}
-                        Any matchup results
-                        {% endif %}
                         {% elif row.choices|length > 1 %}
                             {% if row.required %}
                             <div class="scenario-choice-label">
@@ -346,9 +360,8 @@
         </table>
     </div>
     {% if week_14 %}
-    <p>Week {{ current_week }} scoring margins are capped at 110 points, so larger leads are assumed to hold.
-        {% if rows|selectattr('pf_dependent')|list %}Probability ranges run from matchup results alone
-        to matchup results plus paths that depend on points scored.{% endif %}</p>
+    <p>Odds come from season simulations. When enough scoring samples are available, paths with a 1% chance or less are hidden
+        and scoring conditions that hold at least 99% of the time are omitted.</p>
     {% endif %}
 </section>
 {% endif %}

@@ -650,6 +650,7 @@ def simulate_season(params: Params,
     """Simulate a full regular season"""
     all_weeks = []
     current_week_results = {}
+    current_week_scores = {}
     for week, team_lineups in lineups.items():
         if week <= params.regular_season_end:
             matchups = [m for m in teams.matchups['schedule'] if m['matchupPeriodId'] == week]
@@ -703,6 +704,9 @@ def simulate_season(params: Params,
                 current_week_results = {
                     result['team']: result['matchup_result'] for result in matchup_sim
                 }
+                current_week_scores = {
+                    result['team']: result['score'] for result in matchup_sim
+                }
 
     season_sim_dict = {}
     for team in team_names:
@@ -719,6 +723,7 @@ def simulate_season(params: Params,
             team_th_wins += team_data[0]['tophalf_result']
         season_sim_dict[team] = {
             'current_week_result': current_week_results.get(team),
+            'current_week_score': current_week_scores.get(team),
             'matchup_wins': team_m_wins,
             'tophalf_wins': team_th_wins,
             'total_wins': team_m_wins,
