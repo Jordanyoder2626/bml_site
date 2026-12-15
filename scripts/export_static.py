@@ -56,7 +56,7 @@ def export_static(output_dir: Path, clean: bool = True) -> None:
     output_dir.mkdir(parents=True, exist_ok=True)
     (output_dir / ".nojekyll").write_text("", encoding="utf-8")
 
-    from flask_app import app
+    from flask_app import app, is_playoff_week
 
     with app.test_client() as client:
         for route, target in ROUTES.items():
@@ -77,16 +77,14 @@ def export_static(output_dir: Path, clean: bool = True) -> None:
                 encoding="utf-8",
             )
 
-        response = client.get('/playoff-leverage.png')
-        if response.status_code != 200:
-            raise RuntimeError(f'Could not export playoff leverage: HTTP {response.status_code}')
-        (output_dir / 'playoff-leverage.png').write_bytes(response.data)
-
-        response = client.get('/bootyman-leverage.png')
-        if response.status_code == 200:
-            (output_dir / 'bootyman-leverage.png').write_bytes(response.data)
-        elif response.status_code != 404:
-            raise RuntimeError(f'Could not export Bootyman leverage: HTTP {response.status_code}')
+        if not is_playoff_week:
+            for chart in ('playoff-leverage.png', 'bootyman-leverage.png'):
+                response = client.get(f'/{chart}')
+                if chart == 'bootyman-leverage.png' and response.status_code == 404:
+                    continue
+                if response.status_code != 200:
+                    raise RuntimeError(f'Could not export {chart}: HTTP {response.status_code}')
+                (output_dir / chart).write_bytes(response.data)
 
     shutil.copytree("static", output_dir / "static", dirs_exist_ok=True)
     shutil.copytree("logos", output_dir / "logos", dirs_exist_ok=True)

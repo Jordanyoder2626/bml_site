@@ -412,6 +412,7 @@
         </tbody>
     </table>
 </div>
+{% if not is_playoff_week %}
 <div class="home-odds-grid">
 <section class="home-odds-chart" aria-labelledby="playoff-leverage-heading">
     <h1 id="playoff-leverage-heading">Playoff Leverage</h1>
@@ -432,5 +433,6 @@
     {% endif %}
 </section>
 </div>
+{% endif %}
 </main>
 {% endblock %}
