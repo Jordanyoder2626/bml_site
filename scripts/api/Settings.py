@@ -9,8 +9,7 @@ class Params:
         self.roster_size = sum(settings['settings']['rosterSettings']['lineupSlotCounts'].values())
         self.regular_season_end = settings['settings']['scheduleSettings']['matchupPeriodCount']
         self.current_week = const.CURRENT_WEEK or settings['scoringPeriodId']
-        self.as_of_week = self.current_week-1  # just finished
-        # self.as_of_week = 0 if self.current_week-1 < 0 else self.current_week-1  # just finished
+        self.as_of_week = min(max(self.current_week - 1, 0), self.regular_season_end)
         self.playoff_teams = 5
         self.playoff_matchup_length = settings['settings']['scheduleSettings']['playoffMatchupPeriodLength']
         self.has_bonus_win = 1 if settings['settings']['scoringSettings'].get('scoringEnhancementType') else 0

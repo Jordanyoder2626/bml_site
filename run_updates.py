@@ -389,7 +389,7 @@ def main() -> None:
 
     # Results belong to the week just finished; predictions use the publish week.
     # There is no completed week to import when publishing week 1.
-    if results_week >= 1:
+    if 1 <= results_week <= params.regular_season_end:
         steps.extend([
             (
                 f'Matchups (week {results_week})',

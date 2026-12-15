@@ -570,9 +570,9 @@ betting_table = (
 if not betting_table.empty:
     betting_table = betting_table.groupby('team', as_index=False).tail(1)
 season_sim_table = (
-    Database(table='season_sim', season=season, week=week).
+    Database(table='season_sim', season=season, week=params.current_week).
     retrieve_data(how='season')
-    .sort_values('created')
+    .sort_values(['week', 'created'])
     .tail(n_teams)  # most recent db updates
 )
 season_sim_wins_table = Database(table='season_sim_wins', season=season, week=params.current_week).retrieve_data(how='week')
@@ -583,6 +583,9 @@ alltime_df = Database(table='alltime_standings').retrieve_data(how='all')
 records_df = Database(table='records').retrieve_data(how='all')
 actual_matchups_df = Database(table='matchups').retrieve_data(how='all')
 if not actual_matchups_df.empty:
+    actual_matchups_df = actual_matchups_df.loc[
+        (actual_matchups_df.season != season) | (actual_matchups_df.week <= completed_week)
+    ].copy()
     for score_column in ['score', 'opponent_score']:
         actual_matchups_df[score_column] = pd.to_numeric(
             actual_matchups_df[score_column],
@@ -744,19 +747,19 @@ home_h2h_results = {}
 for game in actual_matchups_df.itertuples(index=False):
     if pd.isna(game.matchup_result):
         continue
-    if game.season > season or (game.season == season and game.week > previous_week):
+    if game.season > season or (game.season == season and game.week > completed_week):
         continue
     home_h2h_results[(game.season, game.week, game.team, game.opponent)] = float(game.matchup_result)
 
 for matchup in all_matchups:
-    if matchup['week'] != previous_week or 'team2' not in matchup:
+    if matchup['week'] != completed_week or 'team2' not in matchup:
         continue
     home_manager = manager_display_name(matchup['team1'])
     away_manager = manager_display_name(matchup['team2'])
     score1, score2 = matchup['score1'], matchup['score2']
     result = 1 if score1 > score2 else 0 if score1 < score2 else 0.5
-    home_h2h_results[(season, previous_week, home_manager, away_manager)] = result
-    home_h2h_results[(season, previous_week, away_manager, home_manager)] = 1 - result
+    home_h2h_results[(season, completed_week, home_manager, away_manager)] = result
+    home_h2h_results[(season, completed_week, away_manager, home_manager)] = 1 - result
 
 home_h2h_records = {}
 for (_, _, manager, opponent), result in home_h2h_results.items():

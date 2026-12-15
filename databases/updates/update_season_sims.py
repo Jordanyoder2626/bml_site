@@ -25,12 +25,8 @@ RUN_WEEKS = [week for week in range(1, 15)]
 
 def _set_sim_week(params: Params, week: int) -> Params:
     params.current_week = week
-    params.as_of_week = max(week - 1, 0)
-    params.weeks_left = (
-        0
-        if params.as_of_week > params.regular_season_end
-        else params.regular_season_end - params.as_of_week
-    )
+    params.as_of_week = min(max(week - 1, 0), params.regular_season_end)
+    params.weeks_left = params.regular_season_end - params.as_of_week
     params.playoff_teams = 5
     return params
 
@@ -97,8 +93,11 @@ def _fill_missing_lineup_weeks(lineups: dict, params: Params) -> dict:
         if week in lineups:
             continue
 
-        fallback_weeks = [w for w in available_weeks if w <= week]
-        fallback_week = fallback_weeks[-1] if fallback_weeks else available_weeks[0]
+        fallback_weeks = [w for w in available_weeks if w <= params.regular_season_end]
+        if not fallback_weeks:
+            raise ValueError(f'No regular-season projections available for week {week}')
+        prior = [w for w in fallback_weeks if w <= week]
+        fallback_week = prior[-1] if prior else fallback_weeks[0]
         lineups[week] = copy.deepcopy(lineups[fallback_week])
         available_weeks = sorted(lineups)
 
@@ -175,32 +174,20 @@ def _load_current_week_sim(params: Params) -> pd.DataFrame:
     return week_sim[week_sim.index.isin(league_rules.active_team_names())]
 
 
-def _playoff_context(data: DataLoader, params: Params, teams: Teams):
-    if params.current_week <= params.regular_season_end:
-        return None, None, None
-
-    week_data = data.load_week(week=params.current_week)
-    week_matchups = [
-        matchup
-        for matchup in week_data['schedule']
-        if matchup['playoffTierType'] == 'WINNERS_BRACKET'
-    ]
-    playoff_matchup_ids = [
-        matchup['id']
-        for matchup in week_matchups
-        if all(name in matchup.keys() for name in ['home', 'away'])
-        and matchup['matchupPeriodId'] == params.current_week
-    ]
-    playoff_matchups = [
-        matchup
-        for matchup in teams._fetch_matchups()
-        if matchup['matchup_id'] in playoff_matchup_ids
-    ]
-
-    projections_df = simulations.get_week_projections(week=params.current_week, season=data.year)
-    projections_df = projections_df.rename(columns={'player': 'name', 'fpts': 'projection', 'rec': 'receptions'})
-
-    return week_data, playoff_matchups, projections_df.to_dict(orient='records')
+def _completed_playoff_games(teams: Teams, params: Params) -> dict:
+    """Index past games by both participants so consolation games cannot advance a seed."""
+    games = {}
+    if params.current_week <= params.regular_season_end + 1:
+        return games
+    for game in teams._fetch_matchups():
+        week = game['week']
+        if not params.regular_season_end < week < params.current_week or 'team2' not in game:
+            continue
+        home, away = (teams._teamid_to_display(game[key]) for key in ('team1', 'team2'))
+        games[week, frozenset((home, away))] = {
+            home: game['score1'], away: game['score2']
+        }
+    return games
 
 
 def _sim_playoff_game(
@@ -231,71 +218,24 @@ def _sim_playoff_game(
 def _simulate_bml_playoffs(
     seeded_teams: list[str],
     start_week: int,
-    lineups: dict
+    lineups: dict,
+    completed_games: dict
 ) -> tuple[list[str], list[str]]:
-    """Simulate the BML 5-team playoff bracket.
-
-    Week 15: 4 seed vs 5 seed; 1-3 seeds have byes.
-    Week 16: 1 seed vs 4/5 winner, 2 seed vs 3 seed.
-    Week 17: championship game.
-    """
-    if len(seeded_teams) < 2:
+    if len(seeded_teams) < 5:
         return [], []
 
-    if start_week <= 15 and len(seeded_teams) >= 5:
-        play_in_winner = _sim_playoff_game(
-            seeded_teams[3],
-            seeded_teams[4],
-            week=15,
-            lineups=lineups
-        )
-        semifinalists = [
-            seeded_teams[0],
-            seeded_teams[1],
-            seeded_teams[2],
-            play_in_winner
-        ]
-    elif start_week <= 16:
-        semifinalists = seeded_teams[:4]
-    else:
-        finals_teams = seeded_teams[:2]
-        champion = [
-            _sim_playoff_game(
-                finals_teams[0],
-                finals_teams[1],
-                week=17,
-                lineups=lineups
-            )
-        ]
-        return finals_teams, champion
+    def winner(higher: str, lower: str, week: int) -> str:
+        if week >= start_week:
+            return _sim_playoff_game(higher, lower, week, lineups)
+        scores = completed_games.get((week, frozenset((higher, lower))))
+        if not scores or None in scores.values() or scores[higher] == scores[lower]:
+            raise ValueError(f'Unresolved week {week} playoff result for {higher} vs {lower}')
+        return higher if scores[higher] > scores[lower] else lower
 
-    if len(semifinalists) < 4:
-        return [], []
-
-    finals_teams = [
-        _sim_playoff_game(
-            semifinalists[0],
-            semifinalists[3],
-            week=16,
-            lineups=lineups
-        ),
-        _sim_playoff_game(
-            semifinalists[1],
-            semifinalists[2],
-            week=16,
-            lineups=lineups
-        )
-    ]
-    champion = [
-        _sim_playoff_game(
-            finals_teams[0],
-            finals_teams[1],
-            week=17,
-            lineups=lineups
-        )
-    ]
-
-    return finals_teams, champion
+    first, second, third, fourth, fifth = seeded_teams[:5]
+    play_in = winner(fourth, fifth, 15)
+    finalists = [winner(first, play_in, 16), winner(second, third, 16)]
+    return finalists, [winner(finalists[0], finalists[1], 17)]
 
 
 def _sim_one_iteration(
@@ -304,12 +244,7 @@ def _sim_one_iteration(
     lineups: dict,
     team_names: list[str],
     to_add: pd.DataFrame,
-    replacement_players: dict,
-    data: DataLoader,
-    rosters: Rosters,
-    week_data: dict | None,
-    playoff_matchups: list[dict] | None,
-    projections_dict: list[dict] | None
+    completed_games: dict
 ) -> dict:
     sim_results = {
         team: {
@@ -371,57 +306,12 @@ def _sim_one_iteration(
     for index, (team, values) in enumerate(sim_data_standings.items()):
         values['ranks'] = index + 1
 
-    if params.current_week <= params.regular_season_end:
-        playoff_teams = [
-            team
-            for team, values in sim_data_standings.items()
-            if values['ranks'] <= 5
-        ]
-    else:
-        playoff_teams = []
-        for matchup in week_data['schedule']:
-            if matchup.get('playoffTierType') != 'WINNERS_BRACKET':
-                continue
-
-            team_id = matchup.get('home', {}).get('teamId')
-            rank = [
-                team for team in teams.teams['teams']
-                if team['id'] == team_id
-            ][0]['playoffSeed']
-            playoff_teams.append({
-                'team': constants.TEAM_IDS[
-                    teams.teamid_to_primowner[team_id]
-                ]['name']['display'],
-                'rank': rank
-            })
-
-            if 'away' in matchup:
-                team_id = matchup['away']['teamId']
-                rank = [
-                    team for team in teams.teams['teams']
-                    if team['id'] == team_id
-                ][0]['playoffSeed']
-                playoff_teams.append({
-                    'team': constants.TEAM_IDS[
-                        teams.teamid_to_primowner[team_id]
-                    ]['name']['display'],
-                    'rank': rank
-                })
-
-        playoff_teams = [
-            item['team']
-            for item in sorted(playoff_teams, key=lambda x: x['rank'])
-        ]
-
-    start_week = (
-        params.regular_season_end + 1
-        if params.current_week <= params.regular_season_end
-        else params.current_week
-    )
+    playoff_teams = list(sim_data_standings)[:params.playoff_teams]
     finals_teams, champion = _simulate_bml_playoffs(
         seeded_teams=playoff_teams,
-        start_week=start_week,
-        lineups=lineups
+        start_week=max(params.regular_season_end + 1, params.current_week),
+        lineups=lineups,
+        completed_games=completed_games
     )
 
     for team in team_names:
@@ -638,11 +528,7 @@ def run_week(sim_week: int) -> None:
     results = _load_actual_results(params=params)
     to_add = results
 
-    week_data, playoff_matchups, projections_dict = _playoff_context(
-        data=data,
-        params=params,
-        teams=teams
-    )
+    completed_games = _completed_playoff_games(teams, params)
 
     all_sim_results = [
         _sim_one_iteration(
@@ -651,12 +537,7 @@ def run_week(sim_week: int) -> None:
             lineups=lineups,
             team_names=team_names,
             to_add=to_add,
-            replacement_players=replacement_players,
-            data=data,
-            rosters=rosters,
-            week_data=week_data,
-            playoff_matchups=playoff_matchups,
-            projections_dict=projections_dict
+            completed_games=completed_games
         )
         for _ in range(N_SIMS)
     ]
